@@ -71,7 +71,7 @@ for(const event of ['accountsChanged','chainChanged','disconnect'])window.ethere
 const address=$('load').elements[0]
 address.oninput=()=>{state=null;render()}
 function run(id,fn){
- $(id)[['switchNet','connect','probe','balances'].includes(id)?'onclick':'onsubmit']=async event=>{
+ $(id)[['switchNet','connect','probe','balances','choose'].includes(id)?'onclick':'onsubmit']=async event=>{
  event.preventDefault()
  if(busy||!live)return
  const n=epoch,ok=()=>n===epoch
@@ -116,7 +116,8 @@ run('probe',async(ok,p)=>{
  p('Chain 97 · Block '+block+' · Public encryption material loaded. No transaction sent.')
 })
 
-run('balances',async(ok,p)=>{
+run('balances',showBalances)
+async function showBalances(ok,p){
  const accounts=await net.balances(session)
  if(!ok())return
  $('wallets').replaceChildren()
@@ -127,8 +128,8 @@ run('balances',async(ok,p)=>{
   $('roster').append(row)
   if(account!==session.account)$('wallets').append(new Option(account,account))
  }
- p('Only wallet-authorized addresses are shown. Use four distinct funded test accounts.')
-})
+ p(accounts.length+' connected. Use four distinct funded test accounts.')
+}
 
 
 
@@ -136,4 +137,24 @@ run('switchNet',async(ok,p)=>{
  p('Review BSC Testnet (97) in MetaMask. No transfer or signature.')
  await net.switchTestnet()
  p('BSC Testnet (97) confirmed. Connect your test wallet.')
+})
+
+run('choose',async(ok,p)=>{
+ const wallet=session.wallet
+ if(await wallet.getChainId()!==97)throw Error('Use BSC Testnet (97).')
+ mode(true)
+ const requestEpoch=epoch
+ try{
+  await wallet.requestPermissions({eth_accounts:{}})
+  const [account]=await wallet.getAddresses()
+  if(!account||await wallet.getChainId()!==97)throw Error('Reconnect on BSC Testnet.')
+  if(epoch!==requestEpoch)return
+  session={account,wallet}
+  render()
+  await showBalances(()=>epoch===requestEpoch,message=>{
+   if(epoch===requestEpoch)$('msg').textContent=message
+  })
+ }catch(e){
+  if(epoch===requestEpoch)$('msg').textContent=e.shortMessage||e.message||'Reconnect to continue.'
+ }
 })

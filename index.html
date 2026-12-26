@@ -7,7 +7,7 @@
 <div id="demo"><div class="switch"><button id="yes" aria-pressed="true">1.80% limit</button><button id="no" aria-pressed="false">1.30% limit</button></div></div>
 <section id="chain" hidden><p>Chain 97 · Experimental · Requires test BNB for gas · No settlement</p>
 <button id="probe">Check public network</button><div id="login" style="margin-top:12px"><button id="switchNet">Switch to BSC Testnet</button> <button class="cta" id="connect">Connect wallet</button></div>
-<div id="desk" hidden><p id="account"></p><button id="balances">Check connected accounts &amp; tBNB</button><div id="roster"></div><br>
+<div id="desk" hidden><p id="account"></p><button id="choose">Choose test accounts</button> <button id="balances">Check connected accounts &amp; tBNB</button><div id="roster"></div><br>
 <form id="load"><input aria-label="Contract address" placeholder="Round contract 0x…" required><button>Load / refresh</button></form>
 <details id="setup"><summary>Shop · Create a 24-hour round</summary><datalist id="wallets"></datalist><form id="create"><input required aria-label="Provider A" list="wallets" placeholder="Provider A address"><input required aria-label="Provider B" list="wallets" placeholder="Provider B address"><input required aria-label="Provider C" list="wallets" placeholder="Provider C address"><button>Deploy on testnet</button></form></details>
 <p id="status"></p><form id="control" hidden><input type="password" autocomplete="off" inputmode="numeric" placeholder="Basis points, 1–10000" aria-label="Private fee in basis points" required><button class="cta"></button></form></div><output id="msg" role="status"></output></section>
@@ -17,6 +17,7 @@
 <details id="math"><summary>Inspect sample inputs</summary>10,000-unit invoice · A 2.10% · B 1.45% · C 1.65%<br>Local arithmetic only. The first eligible provider in A–B–C order wins a tie.</details>
 <footer>QUIET BID &nbsp; / &nbsp; IL LABS <span>Illustrative invoice · No money moves</span></footer></main>
 <script type="module" src="/src/main.js"></script></html>
+
 
 
 
