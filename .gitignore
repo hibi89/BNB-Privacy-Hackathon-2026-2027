@@ -1,0 +1,12 @@
+node_modules/
+cache/
+artifacts/
+coverage/
+dist/
+.env*
+*.log
+*.pem
+*.key
+*.local
+*.tsbuildinfo
+
