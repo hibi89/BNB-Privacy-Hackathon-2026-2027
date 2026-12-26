@@ -1,4 +1,4 @@
-import {createWalletClient,createPublicClient,http,custom,formatEther,zeroAddress,getAddress,isAddress,keccak256} from 'viem'
+import {createWalletClient,createPublicClient,http,custom,encodeDeployData,formatEther,formatGwei,zeroAddress,getAddress,isAddress,keccak256} from 'viem'
 import {bscTestnet as chain,sepolia as verificationChain} from 'viem/chains'
 import build from '../artifacts/contracts/QuietBid.sol/QuietBid.json'
 const client=createPublicClient({chain,transport:http(undefined,{retryCount:1,timeout:12000})})
@@ -108,4 +108,18 @@ export async function switchTestnet(){
   }
  }
  if(await current()!==97)throw Error('Network switch not confirmed. Select chain 97 in MetaMask.')
+}
+
+export async function previewRound(session){
+ await verify(session)
+ const providers=(await session.wallet.getAddresses()).map(a=>getAddress(a)).filter(a=>a!==session.account)
+ if(providers.length!==3||new Set(providers).size!==3||providers.includes(zeroAddress))throw Error('Select the shop and three distinct providers.')
+ const block=await client.getBlock()
+ const data=encodeDeployData({abi:build.abi,bytecode:build.bytecode,args:[providers,block.timestamp+86400n]})
+ const [price,gas,...transfers]=await Promise.all([
+  client.getGasPrice(),client.estimateGas({account:session.account,data}),
+  ...providers.map(to=>client.estimateGas({account:session.account,to,value:10000000000000000n}))
+ ])
+ await verify(session)
+ return {providers,summary:'Block '+block.number+' · '+formatGwei(price)+' gwei · Deployment estimate '+gas+' gas / '+formatEther(gas*price)+' tBNB · Three optional 0.01 tBNB top-ups would cost '+formatEther(transfers.reduce((a,b)=>a+b,0n)*price)+' tBNB in gas total. Bid fees excluded. Nothing sent.'}
 }

@@ -71,7 +71,7 @@ for(const event of ['accountsChanged','chainChanged','disconnect'])window.ethere
 const address=$('load').elements[0]
 address.oninput=()=>{state=null;render()}
 function run(id,fn){
- $(id)[['switchNet','connect','probe','balances','choose'].includes(id)?'onclick':'onsubmit']=async event=>{
+ $(id)[['switchNet','connect','probe','balances','choose','estimate'].includes(id)?'onclick':'onsubmit']=async event=>{
  event.preventDefault()
  if(busy||!live)return
  const n=epoch,ok=()=>n===epoch
@@ -157,4 +157,14 @@ run('choose',async(ok,p)=>{
  }catch(e){
   if(epoch===requestEpoch)$('msg').textContent=e.shortMessage||e.message||'Reconnect to continue.'
  }
+})
+
+run('estimate',async(ok,p)=>{
+ const {providers,summary}=await net.previewRound(session)
+ if(!ok())return
+ const inputs=Array.from($('create').querySelectorAll('input'))
+ if(inputs.some((input,i)=>input.value&&input.value.toLowerCase()!==providers[i].toLowerCase()))throw Error('Your roster differs from wallet order. Clear manually to preview.')
+ inputs.forEach((input,i)=>input.value=providers[i])
+ $('setup').open=true
+ p(summary)
 })
