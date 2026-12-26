@@ -29,7 +29,7 @@ export async function round(address){
  return {shop,phase,submitted,deadline,providers,expired:block.timestamp>=deadline,address,blockNumber}
 }
 async function verify(session){
- if(await session.wallet.getChainId()!==97||getAddress((await session.wallet.getAddresses())[0])!==session.account)throw Error('Wallet changed. Reconnect to proceed.')
+ if(await session.wallet.getChainId()!==97||!(await session.wallet.getAddresses()).some(a=>getAddress(a)===session.account))throw Error('Wallet changed. Reconnect to proceed.')
 }
 async function receipt(hash,progress){
  progress('Waiting for testnet confirmation…',hash)
@@ -67,7 +67,12 @@ export async function write(session,address,action,fee,progress){
  }else if(action!=='close'||r.phase!==1||(!r.expired&&r.submitted!==7))throw Error('Round is not ready to close.')
  await verify(session)
  progress('Review the testnet transaction in your wallet.')
- return receipt(await session.wallet.writeContract({chain,account:session.account,address,abi:build.abi,functionName:action,args}),progress)
+ const request={account:session.account,address,abi:build.abi,functionName:action,args}
+ const estimate=await client.estimateContractGas(request)
+ const gas=estimate*125n/100n,gasPrice=100000000n
+ if(await client.getGasPrice()>gasPrice||gas>10000000n)throw Error('Test transaction above fee limit.')
+ await verify(session)
+ return receipt(await session.wallet.writeContract({...request,chain,gas,gasPrice,type:'legacy',value:0n}),progress)
 }
 export async function reveal(session,address){
  const r=await round(address)
@@ -76,7 +81,7 @@ export async function reveal(session,address){
  const encryptedValues=await Promise.all(['selectedSlot','selectedFee'].map(functionName=>client.readContract({address,abi:build.abi,functionName})))
  const transportKeyPair=await f.generateTransportKeyPair()
  await verify(session)
- const signedPermit=await f.signDecryptionPermit({contractAddresses:[address],startTimestamp:Math.floor(Date.now()/1000)-60,durationSeconds:3600,signerAddress:session.account,signer:session.wallet,transportKeyPair})
+ const signedPermit=await f.signDecryptionPermit({contractAddresses:[address],startTimestamp:Math.floor(Date.now()/1000)-60,durationSeconds:86400,signerAddress:session.account,signer:session.wallet,transportKeyPair})
  const values=await f.decryptValues({contractAddress:address,encryptedValues,signedPermit,transportKeyPair})
  await verify(session)
  return values.map(item=>Number(item.value))
@@ -130,3 +135,4 @@ export async function previewRound(session){
  await verify(session)
  return {providers,summary:'Block '+block.number+' · '+formatGwei(price)+' gwei · Deployment estimate '+gas+' gas / '+formatEther(gas*price)+' tBNB · Three optional 0.01 tBNB top-ups would cost '+formatEther(transfers.reduce((a,b)=>a+b,0n)*price)+' tBNB in gas total. Bid fees excluded. Nothing sent.'}
 }
+

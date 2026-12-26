@@ -30,7 +30,7 @@ function render(){
  const [field,button]=$('control').elements
  $('control').hidden=false
  field.disabled=field.hidden=['close','reveal'].includes(action)
- button.textContent={open:'Set private limit',bid:'Submit private fee',close:submitted===7?'Compare bids':'Mark incomplete',reveal:'Sign to view result'}[action]
+ button.textContent={open:'Set private limit',bid:'Submit private fee',close:submitted===7?'Compare bids':'Mark incomplete',reveal:'View result · 24h permit'}[action]
 }
 function show(slot,fee){
  if(!Number.isInteger(slot)||slot<0||slot>3||!Number.isInteger(fee)||fee<0||fee>10000||!!slot!==!!fee)throw Error('Unexpected result.')
@@ -60,7 +60,7 @@ function mode(on){
  address.value=prior
  $('setup').open=false
  press('live',live);press('sample',!live)
- $('tag').textContent=live?'BSC TESTNET / LIVE VERIFICATION PENDING':'SIMULATION / NO WALLET OR ENCRYPTION'
+ $('tag').textContent=live?'BSC TESTNET / CHAIN 97 · TEST ONLY':'SIMULATION / NO WALLET OR ENCRYPTION'
  $('demo').hidden=$('math').hidden=live
  $('chain').hidden=!live
  render()
@@ -168,3 +168,18 @@ run('estimate',async(ok,p)=>{
  $('setup').open=true
  p(summary)
 })
+const demoAddress='0x3a250f54705b35d1dbe6fa58531788cb3f66a14b'
+const proof=document.createElement('section')
+proof.id='proof'
+proof.innerHTML='<button id="verify">Verify live round ↗</button> <a href="https://testnet.bscscan.com/address/'+demoAddress+'" target="_blank" rel="noopener">Contract</a> <a href="./story.html">Field notes</a><p role="status"></p>'
+$('math').after(proof)
+$('verify').onclick=async()=>{
+ const el=proof.querySelector('p')
+ el.textContent='Reading BSC testnet…'
+ try{
+  const r=await net.round(demoAddress)
+  el.textContent='Chain 97 · Block '+r.blockNumber+' · Runtime code matches · '+[1,2,4].filter(b=>r.submitted&b).length+'/3 received · '+['Setup','Open','Compared · Winner and fee encrypted','Incomplete'][r.phase]
+ }catch(e){el.textContent=e.shortMessage||e.message}
+}
+$('live').addEventListener('click',()=>{if(!address.value)address.value=demoAddress})
+
