@@ -43,7 +43,14 @@ export async function deploy(session,providers,progress){
  if(people.includes(zeroAddress))throw Error("Zero address not allowed.")
  if(new Set([session.account,...people]).size!==4)throw Error('Four distinct addresses are required.')
  const deadline=(await client.getBlock()).timestamp+86400n
- return (await receipt(await session.wallet.deployContract({account:session.account,chain,abi:build.abi,bytecode:build.bytecode,args:[people,deadline]}),progress)).contractAddress
+ const data=encodeDeployData({abi:build.abi,bytecode:build.bytecode,args:[people,deadline]})
+ const gasPrice=100000000n, gas=1500000n
+ if(await client.getGasPrice()>gasPrice||await client.estimateGas({account:session.account,data})>gas)throw Error('Deployment fee cap exceeded.')
+ await verify(session)
+ const hash=await session.wallet.sendTransaction({account:session.account,chain,data,gas,gasPrice,type:'legacy',value:0n})
+ const confirmed=await receipt(hash,progress)
+ if(!confirmed.contractAddress)throw Error('Check deployment receipt before retrying.')
+ return confirmed.contractAddress
 }
 export async function write(session,address,action,fee,progress){
  const r=await round(address)
