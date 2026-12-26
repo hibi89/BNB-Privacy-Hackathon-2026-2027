@@ -1,0 +1,76 @@
+1
+00:00:00,000 --> 00:00:07,000
+A shop needs one offer. Why should it learn every losing price?
+
+2
+00:00:07,000 --> 00:00:15,000
+The invoice clears next month. The shop needs an advance today.
+
+3
+00:00:15,000 --> 00:00:24,000
+Put every fee on a public chain and next month’s negotiation starts with a price list.
+
+4
+00:00:24,000 --> 00:00:32,000
+Our shop commits to a private fee limit before the first offer arrives.
+
+5
+00:00:32,000 --> 00:00:42,000
+Try this in your browser. The sample uses public fixtures and local arithmetic.
+
+6
+00:00:42,000 --> 00:00:51,000
+The 145-unit fee leaves 9,855. A and C stay closed in the result view.
+
+7
+00:00:51,000 --> 00:01:00,000
+Lower the limit to 1.30%. No provider or price appears on the receipt.
+
+8
+00:01:00,000 --> 00:01:09,000
+One contract, four test accounts, no settlement. We controlled all four for this trial.
+
+9
+00:01:09,000 --> 00:01:19,000
+Each named provider submits one encrypted fee with an input proof. Repeat bids revert.
+
+10
+00:01:19,000 --> 00:01:29,000
+Encrypted selection carries the lowest valid fee and its slot through all three bids.
+
+11
+00:01:29,000 --> 00:01:38,000
+A strict less-than keeps the earlier slot. Invalid quotes are excluded.
+
+12
+00:01:38,000 --> 00:01:48,000
+Above the limit, both become zero. With a missing bid, expiry allows an incomplete close.
+
+13
+00:01:48,000 --> 00:01:59,000
+Open, three bids and a comparison. These are confirmed BSC testnet block numbers.
+
+14
+00:01:59,000 --> 00:02:09,000
+Verify live round checks deployed code and three bid flags against chain 97.
+
+15
+00:02:09,000 --> 00:02:20,000
+We queried Zama’s access list for both outputs. Only the shop qualified among the four.
+
+16
+00:02:20,000 --> 00:02:30,000
+A one-day permit scoped to this contract returned B at 1.45%. This is our disclosed readout.
+
+17
+00:02:30,000 --> 00:02:40,000
+Addresses, timing and participation remain public. Repeated auctions could leak bounds.
+
+18
+00:02:40,000 --> 00:02:49,000
+Independent audits, anti-collusion controls and recovery for missing bidders come first.
+
+19
+00:02:49,000 --> 00:03:00,000
+Try both limits. Then verify the real round and inspect the five receipts in Field notes.
+
