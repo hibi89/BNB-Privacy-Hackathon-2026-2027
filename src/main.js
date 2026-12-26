@@ -71,7 +71,7 @@ for(const event of ['accountsChanged','chainChanged','disconnect'])window.ethere
 const address=$('load').elements[0]
 address.oninput=()=>{state=null;render()}
 function run(id,fn){
- $(id)[['connect','probe','balances'].includes(id)?'onclick':'onsubmit']=async event=>{
+ $(id)[['switchNet','connect','probe','balances'].includes(id)?'onclick':'onsubmit']=async event=>{
  event.preventDefault()
  if(busy||!live)return
  const n=epoch,ok=()=>n===epoch
@@ -131,3 +131,9 @@ run('balances',async(ok,p)=>{
 })
 
 
+
+run('switchNet',async(ok,p)=>{
+ p('Review BSC Testnet (97) in MetaMask. No transfer or signature.')
+ await net.switchTestnet()
+ p('BSC Testnet (97) confirmed. Connect your test wallet.')
+})

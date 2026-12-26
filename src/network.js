@@ -89,3 +89,23 @@ export async function balances(session){
   account:getAddress(account), balance:formatEther(await client.getBalance({address:account}))
  })))
 }
+export async function switchTestnet(){
+ const provider=window.ethereum
+ if(!provider)throw Error('Open this page in a browser with MetaMask.')
+ const id='0x61'
+ const current=async()=>Number(await provider.request({method:'eth_chainId'}))
+ const select=()=>provider.request({method:'wallet_switchEthereumChain',params:[{chainId:id}]})
+ if(await current()!==97){
+  try{await select()}catch(error){
+   if(error.code!==4902)throw error
+   await provider.request({method:'wallet_addEthereumChain',params:[{
+    chainId:id,chainName:'BSC Testnet',
+    rpcUrls:['https://data-seed-prebsc-1-s1.bnbchain.org:8545'],
+    nativeCurrency:{name:'Test BNB',symbol:'tBNB',decimals:18},
+    blockExplorerUrls:['https://testnet.bscscan.com/']
+   }]})
+   if(await current()!==97)await select()
+  }
+ }
+ if(await current()!==97)throw Error('Network switch not confirmed. Select chain 97 in MetaMask.')
+}
